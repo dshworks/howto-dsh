@@ -93,7 +93,7 @@ token 就是鱼的饭：它每回一条消息都会开始一轮 agent，一轮�
 - 群聊「参与聊天」这类模式，每给一次插话机会就跑一整轮，哪怕最后它决定不说话。`dsh-qq-moony` 的 README 专门提醒过这一点。
 - 如果用的是 DeepSeek，养满第一天去 platform.deepseek.com 的用量页看一眼。
 - [dsh-meter](https://github.com/dshworks/dsh-meter)（我们做的）按 dsh 上报的 token 用量，估算每个会话在 DeepSeek 上花了多少。
-- 从 2026-10-31 16:00 UTC 起，DeepSeek 每次成功的 Search 或 Fetch 请求还要单独计费。已发布的 dsh-meter 0.5.5 还没算这部分（[dsh-meter#36](https://github.com/dshworks/dsh-meter/issues/36)）。
+- 联网搜索。*2026-12-08 更新：*从 2026-11-18 04:00 UTC（北京时间 12:00）起，模型通过 DeepSeek 服务端搜索触发的搜索和网页抓取不再按次收费；只有直接调用独立的 Search 与 Fetch API 才按次计费，每 1,000 次成功请求 5 元（$0.75）（[价格](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/)、[搜索计费](https://api-docs.deepseek.com/zh-cn/guides/search/#billing)）。dsh 0.2.2-rc.5（2026-11-19 起是 npm `latest`）在 DeepSeek 模型上默认走这个服务端搜索，每次搜索多发一个模型请求，这个请求的 token 照常计费：我们 2026-12-08 实测的四次，未命中缓存的输入 6,098 到 8,947 token，输出 733 到 974 token。已发布的 dsh-meter 0.5.5 既不算这个请求，也不算 Search API 的按次费用（[dsh-meter#36](https://github.com/dshworks/dsh-meter/issues/36)）。<sub>2026-10-31 16:00 UTC 到 2026-11-18 之间，DeepSeek 对每次成功的搜索和抓取按次计费，服务端搜索也算在内。</sub>
 
 ## 6. 清单
 
