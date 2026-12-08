@@ -93,7 +93,7 @@ Tokens are the fish's food: every message it answers starts an agent turn, and o
 - Group "join the chat" modes cost a full turn for every chance to speak, even when the fish decides to stay quiet. `dsh-qq-moony`'s README warns about exactly this.
 - If it runs on DeepSeek, open the usage page on platform.deepseek.com after the first day.
 - [dsh-meter](https://github.com/dshworks/dsh-meter) (ours) estimates each session's DeepSeek cost from the token usage dsh reports.
-- Since 2026-10-31 16:00 UTC, DeepSeek also bills each successful Search or Fetch request. The published dsh-meter 0.5.5 does not count those ([dsh-meter#36](https://github.com/dshworks/dsh-meter/issues/36)).
+- Web search. *Updated 2026-12-08:* since 2026-11-18 04:00 UTC (12:00 Beijing time), a search or page fetch the model triggers through DeepSeek's server-side search has no per-call charge; only direct calls to the standalone Search and Fetch APIs bill, $0.75 per 1,000 successful requests ([pricing](https://api-docs.deepseek.com/quick_start/pricing/), [search billing](https://api-docs.deepseek.com/guides/search/#billing)). dsh 0.2.2-rc.5, npm `latest` since 2026-11-18 or 19, sends a search on a DeepSeek model to that server-side search by default, as one extra model request per search. That request's tokens are billed: 6,098 to 8,947 uncached input and 733 to 974 output tokens in the four we measured on 2026-12-08. The published dsh-meter 0.5.5 counts neither that request nor Search API charges ([dsh-meter#36](https://github.com/dshworks/dsh-meter/issues/36)). <sub>From 2026-10-31 16:00 UTC until 2026-11-18, DeepSeek billed every successful search and fetch per request, server-side ones included.</sub>
 
 ## 6. Checklist
 

@@ -22,6 +22,8 @@
 
 harness 的开发目标是 Node `^22.19.0 || >=24.0.0`（写在仓库根 `package.json` 的 `engines` 里）。发布出来的 CLI 包并没有声明 `engines`，所以 Node 版本低了 npx 不会拦你，只会在后面某个不那么显眼的地方挂掉。先 `node --version` 看一眼。
 
+<sub>*2026-12-08 核对：这段已经不对了。*发布的 CLI 从 0.2.2-alpha.2 起声明了 `engines.node`：0.2.2-rc.5（npm `latest` 和 `next`）是 `>=24.9.0`，0.2.3-alpha.4（`alpha`）是 `^24.22.3 || >=26.13.1`；各 tag 的仓库根 `package.json` 也一样。npm 仍然只警告（`EBADENGINE`）照装。我们在 Node 22.23.5 上装了 0.2.2-rc.5，并用它跑了当天的检查，但这个 Node 版本不在它声明的范围内。</sub>
+
 ```sh
 mkdir -p /tmp/first-hour && cd /tmp/first-hour
 npx @deepseek-ai/dsh web

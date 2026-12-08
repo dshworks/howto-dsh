@@ -22,6 +22,8 @@ By the end you will have booted dsh, pointed it at a tiny repo with two failing 
 
 The harness is developed against Node `^22.19.0 || >=24.0.0` (the root `package.json` `engines` field). The published CLI package declares no `engines`, so npx will not stop you on an older Node — it will just fail somewhere less obvious. Check with `node --version` first.
 
+<sub>*No longer true, checked 2026-12-08.* The published CLI declares `engines.node` since 0.2.2-alpha.2: `>=24.9.0` on 0.2.2-rc.5 (npm `latest` and `next`) and `^24.22.3 || >=26.13.1` on 0.2.3-alpha.4 (`alpha`); the root `package.json` says the same at each tag. npm still only warns (`EBADENGINE`) and installs. We installed 0.2.2-rc.5 on Node 22.23.5 and ran it for that day's checks, but that Node is outside what it declares.</sub>
+
 ```sh
 mkdir -p /tmp/first-hour && cd /tmp/first-hour
 npx @deepseek-ai/dsh web
