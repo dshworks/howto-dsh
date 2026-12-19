@@ -22,7 +22,7 @@
 
 harness 的开发目标是 Node `^22.19.0 || >=24.0.0`（写在仓库根 `package.json` 的 `engines` 里）。发布出来的 CLI 包并没有声明 `engines`，所以 Node 版本低了 npx 不会拦你，只会在后面某个不那么显眼的地方挂掉。先 `node --version` 看一眼。
 
-<sub>*2026-12-08 核对：这段已经不对了。*发布的 CLI 从 0.2.2-alpha.2 起声明了 `engines.node`：0.2.2-rc.5（npm `latest` 和 `next`）是 `>=24.9.0`，0.2.3-alpha.4（`alpha`）是 `^24.22.3 || >=26.13.1`；各 tag 的仓库根 `package.json` 也一样。npm 仍然只警告（`EBADENGINE`）照装。我们在 Node 22.23.5 上装了 0.2.2-rc.5，并用它跑了当天的检查，但这个 Node 版本不在它声明的范围内。</sub>
+<sub>*2026-12-08 核对：这段已经不对了；2026-12-19 更新。*发布的 CLI 从 0.2.2-alpha.2 起声明了 `engines.node`。`0.3.0-rc.4`（2026-12-18 起是 npm `latest` 和 `next`）声明 `^24.22.3 || >=26.13.1`；`0.2.2-rc.5`（到 2026-12-14 为止是 `latest`）声明的是 `>=24.9.0`。各 tag 的仓库根 `package.json` 也一样。npm 仍然只警告（`EBADENGINE`）照装，dsh 启动时也不检查 Node 版本。我们 2026-12-19 在 Node 22.24.0 上装了 0.3.0-rc.4，并用它起了 `dsh web`，但这个 Node 版本不在它声明的范围内。</sub>
 
 ```sh
 mkdir -p /tmp/first-hour && cd /tmp/first-hour
@@ -30,6 +30,8 @@ npx @deepseek-ai/dsh web
 ```
 
 第一次运行会先下载包。之后终端只打一行 `dsh web: http://127.0.0.1:3080`，然后进程一直挂在前台。打开这个地址。3080 被占了就 `npx @deepseek-ai/dsh web --port 3081`。`--host 0.0.0.0` 是故意拒绝的：自带的服务器没有 TLS，也没有鉴权。要从别的机器访问，用隧道而不是把它暴露出去（`ssh -L 3080:127.0.0.1:3080 user@box`）——直接架反向代理会让一半界面返回 403，原因见 [fix/every-api-call-returns-403.zh.md](../fix/every-api-call-returns-403.zh.md)。
+
+<sub>*2026-12-19 在 0.2.2-rc.5 和 0.3.0-rc.4 上核对：已经变了。*这一行现在带着登录 token：`dsh web: http://127.0.0.1:3080/?token=…`。打开这个完整地址：它会写一个 cookie 再跳转。不带 token 的地址，以及没有这个 cookie 的 `/api` 请求，都返回 401。服务器仍然没有 TLS，`--host 0.0.0.0` 也仍然被拒绝（"binding every interface would expose remote code execution to the network"），所以照上面用隧道。</sub>
 
 第一屏是一个叫 "Internal Testing Notice" 的弹窗。读一遍，点 Continue，以后不会再出现。
 

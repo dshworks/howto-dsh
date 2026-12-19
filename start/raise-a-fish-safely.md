@@ -47,6 +47,16 @@ A profile built on dsh's base bundle, which a plain `dsh --profile fish` is, sta
 
 Two of the plugins below can switch that from the chat: `dsh-onebot-qq` has `/permission f` (admins only), and `@xmanrui/dsh-im` has `/permission` on Feishu and QQ. Leave it where it is.
 
+*Added 2026-12-19, for 0.3.0-rc.3 and later (npm `latest` since 2026-12-16):* on macOS and Windows, Computer use now loads by default. A profile that does not set it starts the native provider, window previews and the `cua` / `cua_run_code` tools, which let the model operate desktop apps. Application grants still apply, and system mouse and keyboard input stays blocked unless you allow it ([`cua-default-enabled`](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.4/docs/upgrade-guide/v0.3.0-rc.2/cua-default-enabled/guide.md), [`cua-system-input-default`](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.4/docs/upgrade-guide/v0.2.3-alpha.3/cua-system-input-default/guide.md)). A fish takes its orders from chat, so turn it off for the fish. Either add this to `$DSH_HOME/profiles/fish/cordis.patch.yml`, or switch off **Computer use** under **Plugins** > **Built-in plugin settings** while the fish profile runs:
+
+```yaml
+- id: ui-cua
+  config:
+    enabled: false
+```
+
+We read this from the guides; we did not watch it. Our checks ran on Linux, where the guide says Computer use does not load.
+
 ## 3. Make it answer only you
 
 In both QQ plugins the group allowlist picks **groups, not people**: every member of an allowed group can prompt the fish. For a fish that answers only you, turn groups off. Allowlist a group only if you would hand your agent to everyone in it.
@@ -99,6 +109,7 @@ Tokens are the fish's food: every message it answers starts an agent turn, and o
 
 - [ ] Its own profile where the plugin supports one, and its working folder checked
 - [ ] Permission: Workspace Write
+- [ ] On macOS or Windows: Computer use off for the fish profile (0.3.0-rc.3 and later)
 - [ ] Private chat: only you
 - [ ] Groups: off, unless you mean to share the agent with everyone in them
 - [ ] Commands: only you

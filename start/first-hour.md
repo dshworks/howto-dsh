@@ -22,7 +22,7 @@ By the end you will have booted dsh, pointed it at a tiny repo with two failing 
 
 The harness is developed against Node `^22.19.0 || >=24.0.0` (the root `package.json` `engines` field). The published CLI package declares no `engines`, so npx will not stop you on an older Node — it will just fail somewhere less obvious. Check with `node --version` first.
 
-<sub>*No longer true, checked 2026-12-08.* The published CLI declares `engines.node` since 0.2.2-alpha.2: `>=24.9.0` on 0.2.2-rc.5 (npm `latest` and `next`) and `^24.22.3 || >=26.13.1` on 0.2.3-alpha.4 (`alpha`); the root `package.json` says the same at each tag. npm still only warns (`EBADENGINE`) and installs. We installed 0.2.2-rc.5 on Node 22.23.5 and ran it for that day's checks, but that Node is outside what it declares.</sub>
+<sub>*No longer true, checked 2026-12-08; updated 2026-12-19.* The published CLI declares `engines.node` since 0.2.2-alpha.2. `0.3.0-rc.4`, npm `latest` and `next` since 2026-12-18, declares `^24.22.3 || >=26.13.1`; `0.2.2-rc.5`, `latest` until 2026-12-14, declared `>=24.9.0`. The root `package.json` says the same at each tag. npm still only warns (`EBADENGINE`) and installs, and dsh does not check the Node version when it starts. We installed 0.3.0-rc.4 on Node 22.24.0 and served `dsh web` from it on 2026-12-19, but that Node is outside what it declares.</sub>
 
 ```sh
 mkdir -p /tmp/first-hour && cd /tmp/first-hour
@@ -30,6 +30,8 @@ npx @deepseek-ai/dsh web
 ```
 
 The first run downloads the package. After that you get one line, `dsh web: http://127.0.0.1:3080`, and the process stays in the foreground. Open the URL. If 3080 is taken, `npx @deepseek-ai/dsh web --port 3081`. `--host 0.0.0.0` is rejected on purpose: the shipped server has no TLS and no auth. To reach it from another machine, tunnel instead of exposing it (`ssh -L 3080:127.0.0.1:3080 user@box`) — a plain reverse proxy will make half the UI return 403, for reasons in [fix/every-api-call-returns-403.md](../fix/every-api-call-returns-403.md).
+
+<sub>*Changed, checked 2026-12-19 on 0.2.2-rc.5 and 0.3.0-rc.4.* The line now carries a sign-in token, `dsh web: http://127.0.0.1:3080/?token=…`. Open that exact URL: it sets a cookie and redirects. The bare URL, or any `/api` request without the cookie, answers 401. The server still has no TLS, and `--host 0.0.0.0` is still refused ("binding every interface would expose remote code execution to the network"), so tunnel as above.</sub>
 
 First screen is a modal titled "Internal Testing Notice". Read it once, click Continue; it does not come back.
 
