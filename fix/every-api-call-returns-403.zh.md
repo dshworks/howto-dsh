@@ -4,6 +4,8 @@
 
 基于 `@deepseek-ai/dsh` 0.1.0-rc.6，2026-08-15 实测：用 `curl` 打一个正在跑的 `dsh web`，同时对着实现代码核对。
 
+<sub>*2026-12-19 在 0.2.2-rc.5 和 0.3.0-rc.4 上核对：部分已经过时。*服务器现在有登录了。`dsh web` 打印的是 `http://127.0.0.1:<端口>/?token=…`；打开它会写一个 cookie，没有这个 cookie 的页面请求和 `/api` 请求都返回 401。下面的 Host 检查仍然先执行：没声明的 `Host` 在检查登录之前就拿到 403。下面按方法逐个探测的结果是 0.1.0-rc.6 的：两个版本上 `/api/host.describe` 即使带着 cookie 也返回 404。「修」一节仍然成立，只是要用打印出来的带 token 的地址：照原样打开、声明 `--trusted-host`，或者走隧道。`--host 0.0.0.0` 仍然被拒绝。</sub>
+
 ## 症状
 
 页面能打开，但控件都没有反应。浏览器控制台报 `transport failure for /api/host.describe`（或者 `host.pickDirectory`、`host.listDirectory`），HTTP 403，响应体就是 `forbidden`。对应 Discussions #313、#128、#2009。
@@ -32,14 +34,14 @@ curl -so /dev/null -w '%{http_code}\n' -X POST localhost:8099/api/host.describe 
 curl -so /dev/null -w '%{http_code}\n' -X POST localhost:8099/api/host.describe -H "$J" -H 'Sec-Fetch-Site: cross-site' -d '{}'     # 403
 ```
 
-自带的 web 服务器既没有 TLS 也没有鉴权。这道检查是一条可达性策略，替的是目前还不存在的身份认证。
+自带的 web 服务器既没有 TLS 也没有鉴权。这道检查是一条可达性策略，替的是目前还不存在的身份认证。 <sub>*2026-12-19：*现在有 token 登录了（见上）；仍然没有 TLS。</sub>
 
 ## 修
 
 - **本机用**：就打开 dsh 打印的那个地址（`http://127.0.0.1:3080`）。坏事的是用主机名或局域网 IP 去访问；换一个 loopback 端口本身没问题，只要 `Host` 和 `Origin` 对得上。会改写 `Origin` 的浏览器扩展一定 403。
 - **走代理或容器映射**：要声明的是**浏览器实际输入的那个 authority**，不是 dsh 监听的那个——`dsh web --trusted-host mybox.local:8080`（可重复）——并且让代理原样透传 `Host`，这样 `Host` 和 `Origin` 才继续一致。
 - **服务器在远端，而且想让 Settings 也能用**：光配 trusted host 不够，因为整个配置面被钉在 loopback 上。改用隧道：`ssh -L 3080:127.0.0.1:3080 user@box`，然后在本地打开 `http://127.0.0.1:3080`。这样检查看到的 `Host` 和 `Origin` 都是 loopback，特权方法也能通过。
-- `--host 0.0.0.0` 是 CLI 故意拒绝的：自带服务器没有 TLS，也没有鉴权。
+- `--host 0.0.0.0` 是 CLI 故意拒绝的：自带服务器没有 TLS，也没有鉴权。 <sub>*2026-12-19：*仍然拒绝；服务器现在有 token 登录，但仍然没有 TLS。</sub>
 
 ## 出处
 

@@ -47,6 +47,16 @@ dsh --profile fish
 
 下面有两个插件能在聊天里切这个：`dsh-onebot-qq` 的 `/permission f`（仅管理员），`@xmanrui/dsh-im` 在飞书和 QQ 上的 `/permission`。别动它。
 
+*2026-12-19 补充，适用于 0.3.0-rc.3 及之后（2026-12-16 起是 npm `latest`）：*在 macOS 和 Windows 上，Computer use 现在默认加载。没有设置它的 profile 会启动原生 provider、窗口预览，以及 `cua` / `cua_run_code` 工具，模型可以用它们操作桌面应用。应用授权照旧，系统鼠标键盘输入也仍然默认拦着，除非你放开（[`cua-default-enabled`](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.4/docs/upgrade-guide/v0.3.0-rc.2/cua-default-enabled/guide.zh.md)、[`cua-system-input-default`](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.4/docs/upgrade-guide/v0.2.3-alpha.3/cua-system-input-default/guide.zh.md)）。鱼是听聊天消息干活的，所以给鱼关掉它。要么在 `$DSH_HOME/profiles/fish/cordis.patch.yml` 里加上下面这段，要么在鱼的 profile 运行时，到 **Plugins** > **Built-in plugin settings** 把 **Computer use** 关掉：
+
+```yaml
+- id: ui-cua
+  config:
+    enabled: false
+```
+
+这一条是读 guide 得来的，没有实际观察。我们的检查跑在 Linux 上，按 guide 的说法，Computer use 在 Linux 上不加载。
+
 ## 3. 让它只听你的
 
 两个 QQ 插件的群聊白名单选的都是**群，不是人**：白名单里的群，每个成员都能让鱼干活。想让鱼只听你一个人的，就关掉群聊。只有当你愿意把自己的 agent 交给群里所有人用时，才把那个群加进白名单。
@@ -99,6 +109,7 @@ token 就是鱼的饭：它每回一条消息都会开始一轮 agent，一轮�
 
 - [ ] 插件支持的话用单独的 profile，并确认过工作目录
 - [ ] 权限：Workspace Write
+- [ ] macOS 或 Windows 上：给鱼的 profile 关掉 Computer use（0.3.0-rc.3 及之后）
 - [ ] 私聊：只有你
 - [ ] 群聊：关掉，除非你本来就想把 agent 分给群里所有人用
 - [ ] 命令：只有你能用
